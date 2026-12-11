@@ -1,6 +1,6 @@
 # Seq-N-Slide
 
-> Seq-N-Slide runs sequencing analysis workflows on the NYU Langone Slurm cluster. It supports RNA-seq, ATAC-seq, ChIP-seq, bisulfite sequencing, variant detection, and contaminant screening.
+> Seq-N-Slide runs Illumina sequencing analysis pipelines on UltraViolet (formerly BigPurple), NYU Langone’s Slurm cluster. It supports RNA-seq, ATAC-seq, ChIP-seq, bisulfite sequencing (WGBS and RRBS), and contaminant screening. It also supports variant detection for whole-genome sequencing (WGS), whole-exome sequencing (WES), and targeted sequencing.
 
 ## Project
 
@@ -9,27 +9,27 @@
 
 ## Documentation
 
-- [Usage](https://raw.githubusercontent.com/igordot/sns/gh-pages/usage.md): Set up a project and run a workflow.
+- [Usage](https://raw.githubusercontent.com/igordot/sns/gh-pages/usage.md): Set up a project, generate a sample sheet from FASTQ files, and run a workflow with `sns/run`.
 - [Routes](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/index.md): Compare the available workflows.
 - [Tutorials](https://raw.githubusercontent.com/igordot/sns/gh-pages/tutorials/index.md): Follow a worked example.
-- [Output](https://raw.githubusercontent.com/igordot/sns/gh-pages/output.md): Find and interpret workflow outputs.
+- [Output](https://raw.githubusercontent.com/igordot/sns/gh-pages/output.md): Find per-sample files, QC metrics, and the project summary `summary-combined.<route>.csv`.
 - [FAQ](https://raw.githubusercontent.com/igordot/sns/gh-pages/faq.md): Find answers to common questions.
 
 ## Selected workflow guides
 
-- [atac](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/atac.md)
-- [chip-pairs-peaks](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip-pairs-peaks.md)
-- [chip](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip.md)
-- [rna-star-groups-dge](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star-groups-dge.md)
-- [rna-star](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star.md)
-- [species](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/species.md)
-- [wes-pairs-cnv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-cnv.md)
-- [wes-pairs-snv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-snv.md)
-- [wes](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes.md)
+- [atac](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/atac.md): Align ATAC-seq reads and call chromatin accessibility peaks.
+- [chip-pairs-peaks](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip-pairs-peaks.md): Call ChIP-seq peaks from `chip` results for treatment-control pairs.
+- [chip](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip.md): Align ChIP-seq reads and generate genome browser tracks.
+- [rna-star-groups-dge](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star-groups-dge.md): Use DESeq2 to analyze differential gene expression from `rna-star` results and group assignments.
+- [rna-star](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star.md): Align RNA-seq reads and quantify gene expression with STAR.
+- [species](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/species.md): Identify species and screen for contamination with Centrifuge.
+- [wes-pairs-cnv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-cnv.md): Detect somatic copy number variants (CNVs) from `wes` results for tumor-normal pairs.
+- [wes-pairs-snv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-snv.md): Detect somatic single-nucleotide variants (SNVs) and small insertions and deletions from `wes` or `rna-snv` results for tumor-normal pairs.
+- [wes](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes.md): Align whole-genome, whole-exome, or targeted sequencing reads and call variants.
 
 ## Tutorial guides
 
-- [rna-seq](https://raw.githubusercontent.com/igordot/sns/gh-pages/tutorials/rna-seq.md)
+- [rna-seq](https://raw.githubusercontent.com/igordot/sns/gh-pages/tutorials/rna-seq.md): Work through a mouse RNA-seq example on UltraViolet, starting with project setup and FASTQ files.
 
 ## Optional
 
