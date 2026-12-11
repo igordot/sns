@@ -1,0 +1,37 @@
+# Seq-N-Slide
+
+> Seq-N-Slide runs sequencing analysis workflows on the NYU Langone Slurm cluster. It supports RNA-seq, ATAC-seq, ChIP-seq, bisulfite sequencing, variant detection, and contaminant screening.
+
+## Project
+
+- [Home](https://raw.githubusercontent.com/igordot/sns/gh-pages/index.md): Overview of the supported assays and computing environment.
+- [GitHub repository](https://github.com/igordot/sns): Source code for the launcher, workflow routes, and analysis scripts.
+
+## Documentation
+
+- [Usage](https://raw.githubusercontent.com/igordot/sns/gh-pages/usage.md): Set up a project and run a workflow.
+- [Routes](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/index.md): Compare the available workflows.
+- [Tutorials](https://raw.githubusercontent.com/igordot/sns/gh-pages/tutorials/index.md): Follow a worked example.
+- [Output](https://raw.githubusercontent.com/igordot/sns/gh-pages/output.md): Find and interpret workflow outputs.
+- [FAQ](https://raw.githubusercontent.com/igordot/sns/gh-pages/faq.md): Find answers to common questions.
+
+## Selected workflow guides
+
+- [atac](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/atac.md)
+- [chip-pairs-peaks](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip-pairs-peaks.md)
+- [chip](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/chip.md)
+- [rna-star-groups-dge](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star-groups-dge.md)
+- [rna-star](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/rna-star.md)
+- [species](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/species.md)
+- [wes-pairs-cnv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-cnv.md)
+- [wes-pairs-snv](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes-pairs-snv.md)
+- [wes](https://raw.githubusercontent.com/igordot/sns/gh-pages/routes/wes.md)
+
+## Tutorial guides
+
+- [rna-seq](https://raw.githubusercontent.com/igordot/sns/gh-pages/tutorials/rna-seq.md)
+
+## Optional
+
+- [Citation guide](https://raw.githubusercontent.com/igordot/sns/gh-pages/cite.md): Find citation metadata and BibTeX.
+- [Zenodo archive](https://doi.org/10.5281/zenodo.5550459): Find archived releases of Seq-N-Slide.
