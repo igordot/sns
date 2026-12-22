@@ -9,7 +9,6 @@
 deseq2_pca = function(object, intgroup, ntop = 1000, point_labels = TRUE) {
 
   suppressPackageStartupMessages({
-    library(magrittr)
     library(DESeq2)
     library(genefilter)
     library(glue)

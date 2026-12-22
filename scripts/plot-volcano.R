@@ -17,7 +17,6 @@ plot_volcano = function(stats_df,
                         file_prefix = "volcano") {
 
   suppressPackageStartupMessages({
-    library(magrittr)
     library(dplyr)
     library(tidyr)
     library(tibble)

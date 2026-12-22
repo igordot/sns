@@ -6,7 +6,6 @@
 gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_label = "Pos", neg_label = "Neg", file_prefix = "gse") {
 
   suppressPackageStartupMessages({
-    library(magrittr)
     library(dplyr)
     library(tidyr)
     library(tibble)
@@ -34,11 +33,11 @@ gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_labe
   }
 
   # extract species-specific gene sets
-  genesets_tbl = msigdbr(species = species) %>% dplyr::mutate(gs_name = str_trunc(gs_name, 150))
+  genesets_tbl = msigdbr(species = species) |> dplyr::mutate(gs_name = str_trunc(gs_name, 150))
   message("msigdb version: ", unique(genesets_tbl$db_version))
 
   # check for sufficient number of gene set genes
-  genes_msigdb = genesets_tbl %>% dplyr::pull(gene_symbol) %>% unique()
+  genes_msigdb = genesets_tbl |> dplyr::pull(gene_symbol) |> unique()
   if (length(genes_msigdb) < 1000) {
     warning("gene sets table too short")
     return(NULL)
@@ -47,10 +46,10 @@ gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_labe
   # set up the gene ranks data frame
   ranks_tbl = stats_df[, c(gene_col, rank_col)]
   names(ranks_tbl) = c("gene", "rank")
-  ranks_tbl = ranks_tbl %>%
-    tidyr::drop_na() %>%
-    dplyr::filter(abs(rank) > 0) %>%
-    dplyr::distinct() %>%
+  ranks_tbl = ranks_tbl |>
+    tidyr::drop_na() |>
+    dplyr::filter(abs(rank) > 0) |>
+    dplyr::distinct() |>
     dplyr::arrange(desc(rank))
 
   if (length(unique(ranks_tbl$gene)) < length(ranks_tbl$gene)) stop("ranks table contains duplicate genes")
@@ -117,9 +116,9 @@ gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_labe
     geneset_prefix = glue("{file_prefix}.fgsea.{geneset_coll_str}")
 
     # extract relevant gene sets
-    geneset_list = genesets_tbl %>% filter(gs_collection == geneset_coll)
+    geneset_list = genesets_tbl |> filter(gs_collection == geneset_coll)
     if (nrow(geneset_list) == 0) {
-      geneset_list = genesets_tbl %>% filter(gs_subcollection == geneset_coll)
+      geneset_list = genesets_tbl |> filter(gs_subcollection == geneset_coll)
     }
     geneset_list = split(x = geneset_list$gene_symbol, f = geneset_list$gs_name)
 
@@ -138,28 +137,28 @@ gse_fgsea = function(stats_df, gene_col, rank_col, species, title = "", pos_labe
     # export fgsea results table (fgseaMultilevel replaces nMoreExtreme with log2err)
     fgsea_res$leading_edge_genes = sapply(fgsea_res$leadingEdge, paste, collapse = "|")
     fgsea_tbl =
-      fgsea_res %>%
-      dplyr::filter(pval < 0.2) %>%
-      dplyr::arrange(padj, pval, desc(abs(NES))) %>%
+      fgsea_res |>
+      dplyr::filter(pval < 0.2) |>
+      dplyr::arrange(padj, pval, desc(abs(NES))) |>
       dplyr::mutate(
         pval = if_else(pval < 0.00001, pval, round(pval, 5)),
         padj = if_else(padj < 0.00001, padj, round(padj, 5)),
         ES = round(ES, 5),
         NES = round(NES, 5)
-      ) %>%
+      ) |>
       dplyr::select(!c(log2err, leadingEdge))
     write_csv(fgsea_tbl, glue("{geneset_prefix}.csv"))
     Sys.sleep(1)
 
     # filter fgsea results table for plotting
     fgsea_top_tbl =
-      fgsea_tbl %>%
-      tidyr::drop_na() %>%
-      dplyr::filter(padj < 0.2) %>%
-      dplyr::arrange(padj, pval, desc(abs(NES))) %>%
-      dplyr::mutate(nes_dir = if_else(NES > 0, pos_label, neg_label)) %>%
-      head(50) %>%
-      dplyr::arrange(desc(NES)) %>%
+      fgsea_tbl |>
+      tidyr::drop_na() |>
+      dplyr::filter(padj < 0.2) |>
+      dplyr::arrange(padj, pval, desc(abs(NES))) |>
+      dplyr::mutate(nes_dir = if_else(NES > 0, pos_label, neg_label)) |>
+      head(50) |>
+      dplyr::arrange(desc(NES)) |>
       dplyr::mutate(pathway = str_trunc(pathway, 50))
 
     # generate bar plot if any pathways remain after filtering

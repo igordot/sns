@@ -71,7 +71,7 @@ write_csv(stats_table, file = stats_table_file)
 if (length(sizes) < 100) stop("not enough fragments with size information")
 
 # create a table of fragment sizes
-sizes_tbl = tibble(size = sizes) %>% count(size, name = "n")
+sizes_tbl = tibble(size = sizes) |> count(size, name = "n")
 
 # change column names for export and export fragment sizes table
 colnames(sizes_tbl) = c("#SIZE", sample_name)
@@ -80,14 +80,14 @@ Sys.sleep(1)
 
 # calculate size frequencies and remove rare occurrences (1/1M)
 colnames(sizes_tbl) = c("size", "n")
-sizes_tbl = sizes_tbl %>%
-  mutate(freq = n/sum(n)) %>%
+sizes_tbl = sizes_tbl |>
+  mutate(freq = n/sum(n)) |>
   filter(n > 10, freq > (1 / 1000000))
 
 # plot size frequency distribution (all points with loess smoothing)
 plot_file = paste0(sample_name, ".sizes.1200.png")
 freq_plot =
-  filter(sizes_tbl, size <= 1200) %>%
+  filter(sizes_tbl, size <= 1200) |>
   ggplot(aes(x = size, y = freq)) +
   geom_point(size = 1.2, shape = 16, color = "steelblue", alpha = 0.7) +
   geom_smooth(method = "loess", span = 0.05, se = FALSE, color = "black", linewidth = 1.5) +
@@ -103,7 +103,7 @@ Sys.sleep(1)
 # plot size frequency distribution (all points with loess smoothing)
 plot_file = paste0(sample_name, ".sizes.600.png")
 freq_plot =
-  filter(sizes_tbl, size <= 600) %>%
+  filter(sizes_tbl, size <= 600) |>
   ggplot(aes(x = size, y = freq)) +
   geom_point(size = 1.2, shape = 16, color = "steelblue", alpha = 0.7) +
   geom_smooth(method = "loess", span = 0.05, se = FALSE, color = "black", linewidth = 1.5) +

@@ -6,7 +6,6 @@
 deseq2_compare = function(deseq_dataset, contrast = NULL, name = NULL, genome = NULL) {
 
   suppressPackageStartupMessages({
-    library(magrittr)
     library(dplyr)
     library(tidyr)
     library(glue)
@@ -62,7 +61,7 @@ deseq2_compare = function(deseq_dataset, contrast = NULL, name = NULL, genome = 
   Sys.sleep(1)
 
   # save the unmodified results table as csv
-  res_tbl = as_tibble(res, rownames = "gene") %>% dplyr::arrange(padj, pvalue, desc(baseMean))
+  res_tbl = as_tibble(res, rownames = "gene") |> dplyr::arrange(padj, pvalue, desc(baseMean))
   res_csv = glue("dge.{file_suffix}.csv")
   write_csv(res_tbl, res_csv)
   message("save results csv: ", res_csv)
@@ -71,18 +70,18 @@ deseq2_compare = function(deseq_dataset, contrast = NULL, name = NULL, genome = 
   # add unshrunk fold change to results
   res_unshrunk_tbl = as_tibble(res_unshrunk, rownames = "gene")
   res_unshrunk_tbl = dplyr::select(res_unshrunk_tbl, gene, log2FCunshrunk = log2FoldChange)
-  res_tbl = left_join(res_tbl, res_unshrunk_tbl, by = "gene") %>% dplyr::arrange(padj, pvalue, desc(baseMean))
+  res_tbl = left_join(res_tbl, res_unshrunk_tbl, by = "gene") |> dplyr::arrange(padj, pvalue, desc(baseMean))
 
   # format results for excel export
   res_clean_tbl =
-    res_tbl %>%
+    res_tbl |>
     dplyr::mutate(
       baseMean       = round(baseMean, 1),
       log2FC         = round(log2FoldChange, 3),
       log2FCunshrunk = round(log2FCunshrunk, 3),
       pvalue         = if_else(pvalue < 0.00001, pvalue, round(pvalue, 5)),
       padj           = if_else(padj < 0.00001, padj, round(padj, 5))
-    ) %>%
+    ) |>
     dplyr::select(gene, baseMean, log2FC, log2FCunshrunk, pvalue, padj)
 
   message("num genes padj<0.90: ", nrow(subset(res_tbl, padj < 0.9)))
@@ -128,31 +127,31 @@ deseq2_compare = function(deseq_dataset, contrast = NULL, name = NULL, genome = 
 
   # heatmap gene subsets (list with genes, plot title, and file suffix)
   hmg = list()
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% head(50) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> head(50) |> pull(gene),
                                 title = "50 Most Significant",
                                 file_suffix = "top")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% head(100) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> head(100) |> pull(gene),
                                 title = "100 Most Significant",
                                 file_suffix = "top")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% head(1000) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> head(1000) |> pull(gene),
                                 title = "1000 Most Significant",
                                 file_suffix = "top")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(padj < 0.10) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(padj < 0.10) |> pull(gene),
                                 title = "q < 0.1",
                                 file_suffix = "q010")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(padj < 0.05) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(padj < 0.05) |> pull(gene),
                                 title = "q < 0.05",
                                 file_suffix = "q005")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(padj < 0.01) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(padj < 0.01) |> pull(gene),
                                 title = "q < 0.01",
                                 file_suffix = "q001")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(padj < 0.001) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(padj < 0.001) |> pull(gene),
                                 title = "q < 0.001",
                                 file_suffix = "q0001")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(pvalue < 0.05) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(pvalue < 0.05) |> pull(gene),
                                 title = "p < 0.05",
                                 file_suffix = "p005")
-  hmg[[length(hmg) + 1]] = list(genes = res_tbl %>% dplyr::filter(pvalue < 0.01) %>% pull(gene),
+  hmg[[length(hmg) + 1]] = list(genes = res_tbl |> dplyr::filter(pvalue < 0.01) |> pull(gene),
                                 title = "p < 0.01",
                                 file_suffix = "p001")
 
@@ -183,7 +182,7 @@ deseq2_compare = function(deseq_dataset, contrast = NULL, name = NULL, genome = 
   }
 
   # run gene set enrichment on detectable genes using shrunk fold changes for ranking
-  res_filtered_tbl = res_tbl %>% dplyr::filter(baseMean > 0) %>% tidyr::drop_na(padj)
+  res_filtered_tbl = res_tbl |> dplyr::filter(baseMean > 0) |> tidyr::drop_na(padj)
   gse_fgsea(
     stats_df = res_filtered_tbl, gene_col = "gene", rank_col = "log2FoldChange", species = genome,
     title = res_name, pos_label = pos_label, neg_label = neg_label,
