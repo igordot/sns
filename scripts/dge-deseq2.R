@@ -44,7 +44,6 @@ r_dir = "r-data"
 if (!dir.exists(r_dir)) dir.create(r_dir)
 
 # for general data manipulation
-load_install_packages("magrittr")
 load_install_packages("tibble")
 load_install_packages("dplyr")
 load_install_packages("tidyr")
@@ -71,7 +70,7 @@ load_install_packages("msigdbr")
 load_install_packages("fgsea")
 load_install_packages("sessioninfo")
 
-message(" ========== import inputs ========== ")
+message(" ========== import data ========== ")
 
 # import counts table
 counts_table = read.delim(file = counts_table_file, header = TRUE, row.names = 1, check.names = FALSE, stringsAsFactors = FALSE)
@@ -101,7 +100,7 @@ message("")
 group_name = colnames(groups_table)[1]
 message("group name: ", group_name)
 # reorder groups based on the input groups table (alphabetical by default)
-group_levels = groups_table[, group_name] %>% as.character() %>% unique()
+group_levels = groups_table[, group_name] |> as.character() |> unique()
 groups_table[, group_name] = factor(groups_table[, group_name], levels = group_levels)
 message("group levels: ", toString(group_levels))
 message("")
@@ -111,7 +110,7 @@ design_formula = formula(glue("~ {group_name}"))
 if (length(group_levels) == 1) { design_formula = formula("~ 1") }
 message("design formula: ", design_formula)
 
-message(" ========== import GTF genes annotations ========== ")
+message(" ========== import GTF gene annotations ========== ")
 
 # import genes GTF file
 genes_granges = import(genes_gtf)
@@ -121,7 +120,7 @@ message("GTF total entries:      ", length(genes_granges))
 exons_granges = genes_granges[genes_granges$type == "exon"]
 exons_by_gene = split(exons_granges, exons_granges$gene_name)
 message("GTF num genes:          ", length(exons_by_gene))
-gene_lengths = exons_by_gene %>% reduce() %>% width() %>% sum()
+gene_lengths = exons_by_gene |> reduce() |> width() |> sum()
 message("GTF mean gene length:   ", round(mean(gene_lengths), 2))
 message("GTF median gene length: ", median(gene_lengths))
 message("")
@@ -138,12 +137,11 @@ if ("gene" %in% genes_tbl$type) {
   write_csv(genes_tbl, "genes.csv")
 }
 
-message(" ========== normalize ========== ")
+message(" ========== create DESeq2 object ========== ")
 
 # import raw counts and create DESeq object
 # since v1.16 (11/2016), betaPrior is set to FALSE and shrunken LFCs are obtained afterwards using lfcShrink
 dds = DESeqDataSetFromMatrix(countData = counts_table, colData = groups_table, design = design_formula)
-dds = DESeq(dds, parallel = FALSE)
 
 # add gene lengths (used to generate FPKM values)
 if (identical(sort(names(gene_lengths)), sort(rownames(dds)))) {
@@ -154,6 +152,26 @@ if (identical(sort(names(gene_lengths)), sort(rownames(dds)))) {
   message("dds genes:              ", nrow(dds))
   stop("genes in the GTF and the DESeq dataset object do not match")
 }
+
+# export raw unfiltered counts
+raw_counts_table = counts(dds, normalized = FALSE) |> as_tibble(rownames = "gene")
+write_csv(raw_counts_table, "counts.raw.csv.gz")
+
+# keep genes detected in at least 25% of samples
+# not using group info for consistency (genes will be identical if group labels change)
+min_samples = ceiling(ncol(dds) * 0.25)
+message("total samples:        ", ncol(dds))
+message("min samples for gene: ", min_samples)
+message("num total genes:      ", nrow(dds))
+keep = rowSums(counts(dds) > 0) >= min_samples
+dds = dds[keep,]
+message("num detected genes:   ", nrow(dds))
+message("")
+
+message(" ========== normalize ========== ")
+
+# perform default analysis (estimation of size factors, dispersion, and model fitting)
+dds = DESeq(dds, parallel = FALSE)
 
 # VST
 vsd = varianceStabilizingTransformation(dds, blind = TRUE)
@@ -171,9 +189,7 @@ Sys.sleep(1)
 message(" ========== export counts ========== ")
 
 # export counts
-raw_counts_table = counts(dds, normalized = FALSE) %>% as_tibble(rownames = "gene")
-write_csv(raw_counts_table, "counts.raw.csv.gz")
-norm_counts_table = counts(dds, normalized = TRUE) %>% round(3) %>% as_tibble(rownames = "gene")
+norm_counts_table = counts(dds, normalized = TRUE) |> round(3) |> as_tibble(rownames = "gene")
 write_csv(norm_counts_table, "counts.normalized.csv.gz")
 write_xlsx(list(normalized_counts = norm_counts_table), "counts.normalized.xlsx")
 Sys.sleep(1)
@@ -182,7 +198,7 @@ Sys.sleep(1)
 if (length(group_levels) > 1) {
   norm_counts_mat = counts(dds, normalized = TRUE)
   norm_counts_table = sapply(group_levels, function(x) rowMeans(norm_counts_mat[, colData(dds)[, group_name] == x, drop = FALSE]))
-  norm_counts_table = norm_counts_table %>% round(3) %>% as_tibble(rownames = "gene")
+  norm_counts_table = norm_counts_table |> round(3) |> as_tibble(rownames = "gene")
   write_csv(norm_counts_table, glue("counts.normalized.{group_name}.csv"))
   Sys.sleep(1)
 }
@@ -191,27 +207,27 @@ if (length(group_levels) > 1) {
 # robust version uses size factors to normalize rather than taking the column sums of the raw counts
 # not using the robust median ratio method to generate the classic values (comparable across experiments)
 cpm_matrix = fpm(dds, robust = FALSE)
-cpm_table = cpm_matrix %>% round(3) %>% as_tibble(rownames = "gene")
+cpm_table = cpm_matrix |> round(3) |> as_tibble(rownames = "gene")
 write_csv(cpm_table, "counts.cpm.csv.gz")
 write_xlsx(list(CPMs = cpm_table), "counts.cpm.xlsx")
 Sys.sleep(1)
 
 # export FPKMs (fragment counts normalized per kilobase of feature length per million mapped fragments)
 fpkm_matrix = fpkm(dds, robust = FALSE)
-fpkm_table = fpkm_matrix %>% round(3) %>% as_tibble(rownames = "gene")
+fpkm_table = fpkm_matrix |> round(3) |> as_tibble(rownames = "gene")
 write_csv(fpkm_table, "counts.fpkm.csv.gz")
 write_xlsx(list(FPKMs = fpkm_table), "counts.fpkm.xlsx")
 Sys.sleep(1)
 
 # export TPMs (transcripts per million)
 tpm_matrix = apply(fpkm_matrix, 2, function(x) { exp(log(x) - log(sum(x)) + log(1e6)) })
-tpm_table = tpm_matrix %>% round(3) %>% as_tibble(rownames = "gene")
+tpm_table = tpm_matrix |> round(3) |> as_tibble(rownames = "gene")
 write_csv(tpm_table, "counts.tpm.csv.gz")
 write_xlsx(list(TPMs = tpm_table), "counts.tpm.xlsx")
 Sys.sleep(1)
 
 # export variance stabilized counts
-vsd_table = assay(vsd) %>% round(3) %>% as_tibble(rownames = "gene")
+vsd_table = assay(vsd) |> round(3) |> as_tibble(rownames = "gene")
 write_csv(vsd_table, "counts.vst.csv.gz")
 Sys.sleep(1)
 
